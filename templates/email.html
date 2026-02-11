@@ -1,0 +1,59 @@
+{% comment %} <!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            background: #ff8c00;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .content {
+            padding: 20px;
+            background: #f9f9f9;
+        }
+        .footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Confirmation de Réservation</h1>
+        </div>
+        <div class="content">
+            <p>Bonjour {{ nom_client }},</p>
+            
+            <p>Votre réservation a été confirmée avec succès !</p>
+            
+            <h2>Détails de la réservation :</h2>
+            <ul>
+                <li>Terrain : {{ terrain }}</li>
+                <li>Date : {{ date }}</li>
+                <li>Heure de début : {{ heure_debut }}</li>
+                <li>Heure de fin : {{ heure_fin }}</li>
+                <li>Prix total : {{ prix }}€</li>
+            </ul>
+            
+            <p>Nous vous attendons avec impatience !</p>
+        </div>
+        <div class="footer">
+            <p>BasketManager - Votre application de réservation de terrains de basket</p>
+        </div>
+    </div>
+</body>
+</html> {% endcomment %}

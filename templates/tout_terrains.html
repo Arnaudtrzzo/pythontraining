@@ -1,0 +1,235 @@
+{% extends "layouts/master.html" %}
+{%load static%}
+{% block contenu %}
+<section class="sect_terrains">
+    <div class="search-container">
+        <form action="" method="get" class="search-form">
+            <input type="text" placeholder="Rechercher un terrain par ça localisation..." name="valeur_rechercher">
+            <button type="submit" class="search-button">
+                <i class="fas fa-search"></i> Rechercher
+            </button>
+        </form>
+    </div>
+
+    {% if mot_rech %}
+        <h2 class="search-result">Résultats pour : {{ mot_rech }}</h2>
+        {% if resultats %}
+            <section class="section_terrains">
+                {% for terrain in resultats %}
+                    <div class="terrain-card">
+                        <div class="terrain-content">
+                            <div class="terrain-image">
+                                <img src="{{terrain.images.url}}" alt="{{terrain.localisation}}">
+                            </div>
+                            <div class="terrain-info">
+                                <h3>{{terrain.terrain}}</h3>
+                                <p class="location">Localisation : {{terrain.localisation}}</p>
+                                <!--<p class="status">Statut : {{terrain.statut}}</p>-->
+                            </div>
+                            <div class="terrain-actions">
+                                <a href="{% url 'detail_terrain' terrain.id %}" class="btn-details">Voir les détails</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </section>
+        {% else %}
+            <h2>Aucun terrain trouvé. Voici tous les terrains disponibles.</h2>
+            <section class="section_terrains">
+                {% for terrain in terrains_tout %}
+                    <div class="terrain-card">
+                        <div class="terrain-content">
+                            <div class="terrain-image">
+                                <img src="{{terrain.images.url}}" alt="{{terrain.localisation}}">
+                            </div>
+                            <div class="terrain-info">
+                                <h3>{{terrain.terrain}}</h3>
+                                <p class="location">Localisation : {{terrain.localisation}}</p>
+                                <p class="status">Statut : {{terrain.statut}}</p>
+                            </div>
+                            <div class="terrain-actions">
+                                <a href="{% url 'detail_terrain' terrain.id %}" class="btn-details">Voir les détails</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
+    {% else %}
+        <section class="section_terrains">
+            {% for terrain in terrains_tout %}
+                <div class="terrain-card">
+                    <div class="terrain-content">
+                        <div class="terrain-image">
+                            <img src="{{terrain.images.url}}" alt="{{terrain.localisation}}">
+                        </div>
+                        <div class="terrain-info">
+                            <h3>{{terrain.terrain}}</h3>
+                            <p class="location">Localisation : {{terrain.localisation}}</p>
+                            <p class="status">Statut : {{terrain.statut}}</p>
+                        </div>
+                        <div class="terrain-actions">
+                            <a href="{% url 'detail_terrain' terrain.id %}" class="btn-details">Voir les détails</a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </section>
+    {% endif %}
+</section>
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background: linear-gradient(135deg, #ff8c00, #333);
+       /* background-image: url("{% static 'images/t.jpg' %}");*/
+        color: #333;
+    }
+
+    .sect_terrains {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .search-container {
+        padding: 20px;
+        background-color: #333;
+        margin-bottom: 30px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        border-radius: 8px;
+    }
+
+    .search-form {
+        max-width: 800px;
+        margin: 0 auto;
+        display: flex;
+        gap: 15px;
+    }
+
+    .search-form input {
+        flex: 1;
+        padding: 15px;
+        border: 2px solid #ff8c00;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+    }
+
+    .search-form input:focus {
+        outline: none;
+        border-color: #e67e00;
+    }
+
+    .search-button {
+        padding: 15px 30px;
+        background-color: #ff8c00;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        transition: all 0.3s;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .search-button:hover {
+        background-color: #e67e00;
+        transform: translateY(-2px);
+    }
+
+    .section_terrains {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        padding: 20px 0;
+    }
+
+    .terrain-card {
+        background: white;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+
+    .terrain-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+    }
+
+    .terrain-content {
+        padding: 15px;
+    }
+
+    .terrain-image img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+        border-radius: 8px;
+    }
+
+    .terrain-info {
+        padding: 15px 0;
+    }
+
+    .terrain-info h3 {
+        color: #ff8c00;
+        margin: 0 0 10px 0;
+        font-size: 1.2rem;
+    }
+
+    .location, .status {
+        margin: 5px 0;
+        color: #666;
+        font-size: 0.9rem;
+    }
+
+    .terrain-actions {
+        padding-top: 15px;
+        border-top: 1px solid #eee;
+    }
+
+    .btn-details {
+        display: inline-block;
+        padding: 10px 20px;
+        background-color: #ff8c00;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        transition: background-color 0.3s;
+        text-align: center;
+        width: 100%;
+    }
+
+    .btn-details:hover {
+        background-color: #e67e00;
+    }
+
+    h2 {
+        text-align: center;
+        margin: 20px 0;
+        color: #fff;
+    }
+
+    @media (max-width: 768px) {
+        .section_terrains {
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+        }
+
+        .search-form {
+            flex-direction: column;
+        }
+
+        .search-button {
+            width: 100%;
+        }
+    }
+</style>
+
+{% endblock contenu %}

@@ -1,0 +1,232 @@
+{% extends "layouts/master.html" %} 
+{% load static %}
+{% block contenu %}
+<section class="registration-section">
+    <h1 class="registration-title">Page d'Inscription</h1>
+    {% if request.method == "POST" %}
+     {% if error %}
+        <h3 style="color: #0056b3;font-size:2vw">{{error}}</h3>     
+        {% endif %}
+       
+    {% endif %}
+    <form action="{% url 'inscrire_membre'%}" method="post" enctype="multipart/form-data" class="registration-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="nom">Nom</label>
+            <input type="text" name="nom" id="">
+        </div>
+  
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" name="email" id="" >
+        </div>
+
+        <div class="form-group radio-group">
+            <p class="radio-label">Sexe</p>
+            <div class="radio-options">
+                <div class="radio-option">
+                    <input type="radio" value="homme" name="sexe" id="homme" value="homme">
+                    <label for="homme">Homme</label>
+                </div>
+                <div class="radio-option">
+                    <input type="radio" value="femme" name="sexe" id="femme" value="femme">
+                    <label for="femme">Femme</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="date_naissance">Date de naissance</label>
+            <input type="date" name="date_naissance" id="date_naissance" >
+        </div>
+        <div class="form-group">
+            <label for="mdp1">Mot de passe</label>
+            <input type="password" name="mdp1" id="" >
+        </div>
+        <div class="form-group">
+            <label for="mdp2">Confirmation Mot de passe</label>
+            <input type="password" name="mdp2" id="" >
+        </div>
+
+        <div class="form-group">
+            <label for="nationalite">Nationalités</label>
+            <select name="nationalite" id="" >
+                <option value="">Sélectionnez une nationalité</option>
+                <option value="malagasy">Malagasy</option>
+                <option value="Français">Français(e)</option>
+                <option value="Americain">Américain(e)</option>
+                <option value="Chinois">Chinois(e)</option>
+                <option value="Japonais">Japonais(e)</option>
+            </select>
+        </div>
+
+        <div class="form-group file-group">
+            <label for="image">Image de profil</label>
+            <input type="file" name="image" id="" accept="image/*">
+        </div>
+
+        <button type="submit" class="submit-btn">S'inscrire</button>
+        
+        <div class="login-link">
+            <a href="{% url 'aff_connexion' %}">Déjà un compte? Cliquez ici</a>     
+        </div>
+    </form>
+</section>
+
+<style>
+    .registration-section h1{
+        color: #ffcc00;
+        margin-bottom: 30px;
+        font-size: 2.5rem;
+        text-align: center;
+        font-family: 'Arial Black', sans-serif;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    .registration-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        min-height: 100vh;
+        background: 
+            linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)),
+            url('/static/images/t.jpg') no-repeat center center/cover;
+        color: white;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .registration-title {
+        color: #ffcc00;
+        margin-bottom: 30px;
+        font-size: 2.5rem;
+        text-align: center;
+        font-family: 'Arial Black', sans-serif;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+    
+    .registration-form {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+        width: 100%;
+        max-width: 500px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #eee;
+        font-weight: 600;
+        font-family: 'Verdana', sans-serif;
+    }
+    
+    .form-group input:not([type="radio"]),
+    .form-group select {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 16px;
+        background-color: rgba(255, 255, 255, 0.95);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+        outline: none;
+        border-color: #ff8c00;
+        box-shadow: 0 0 6px rgba(255, 140, 0, 0.6);
+    }
+    
+    .radio-group {
+        margin: 20px 0;
+    }
+    
+    .radio-label {
+        margin-bottom: 10px;
+        color: #eee;
+        font-weight: 600;
+    }
+    
+    .radio-options {
+        display: flex;
+        gap: 20px;
+    }
+    
+    .radio-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #eee;
+    }
+    
+    .submit-btn {
+        width: 100%;
+        padding: 14px;
+        background-color: #ff8c00;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        margin-top: 20px;
+        font-family: 'Arial Black', sans-serif;
+    }
+    
+    .submit-btn:hover {
+        background-color: #e67e00;
+        transform: translateY(-2px);
+    }
+    
+    .submit-btn:active {
+        transform: translateY(0);
+    }
+    
+    .login-link {
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .login-link a {
+        color: #ffcc00;
+        text-decoration: none;
+        transition: color 0.3s ease;
+    }
+    
+    .login-link a:hover {
+        color: #e67e00;
+        text-decoration: none;
+    }
+    
+    .file-group input {
+        padding: 8px;
+        background-color: #f8f9fa;
+    }
+    
+    @media (max-width: 576px) {
+        .registration-form {
+            padding: 20px;
+        }
+    
+        .registration-title {
+            font-size: 1.8rem;
+        }
+    
+        .radio-options {
+            flex-direction: column;
+            gap: 10px;
+        }
+    }
+    
+</style>
+{% endblock contenu %}

@@ -1,0 +1,425 @@
+{% extends "layouts/master.html" %}
+{% load static %}
+{% block contenu %}
+<div class="reservation-container">
+    <h2>Réserver le terrain {{ terrain.terrain }}</h2>
+    
+    <div class="date-selector">
+        <label for="date">Sélectionnez une date :</label>
+        <input type="date" 
+               id="date" 
+               name="date" 
+               required
+               min="{{ today|date:'Y-m-d' }}"
+               value="{{ date_selected|default:today|date:'Y-m-d' }}"
+               onchange="updateCreneaux(this.value)">
+    </div>
+
+    <div class="creneaux-grid">
+        <div id="loading" style="display: none;">
+            <p>Chargement des créneaux...</p>
+        </div>
+        
+        {% if creneaux %}
+            {% for creneau in creneaux %}
+            <div class="creneau-card {% if creneau.disponible %}disponible{% else %}reserve{% endif %}">
+                <div class="creneau-time">
+                    {{ creneau.debut }} - {{ creneau.fin }}
+                </div>
+                {% if creneau.disponible %}
+                <form method="post" action="{% url 'reserver' terrain.id %}" class="reservation-form">
+                    {% csrf_token %}
+                    <input type="hidden" name="date" value="{{ date_selected|default:today|date:'Y-m-d' }}">
+                    <input type="hidden" name="heure_debut" value="{{ creneau.debut }}">
+                    <input type="hidden" name="heure_fin" value="{{ creneau.fin }}">
+                    <button type="submit" class="submit-btn">
+                        <i class="fas fa-shopping-cart"></i> Réserver (20€)
+                    </button>
+                </form>
+                {% else %}
+                <div class="status-reserve">
+                    <i class="fas fa-lock"></i> Déjà réservé
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        {% else %}
+            <p class="no-slots">Aucun créneau disponible pour cette date</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="time-slots">
+    {% for creneau in creneaux %}
+    <div class="time-slot {% if creneau.est_passe %}passed{% elif creneau.disponible %}available{% else %}reserved{% endif %}">
+        <div class="time">{{ creneau.debut }} - {{ creneau.fin }}</div>
+        <div class="status">
+            {% if creneau.est_passe %}
+                <i class="fas fa-history"></i> Passé
+            {% elif creneau.disponible %}
+                <i class="fas fa-check"></i> Disponible
+            {% else %}
+                <i class="fas fa-times"></i> Réservé
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+
+<script>
+    function updateCreneaux(date) {
+        // Récupérer l'ID du terrain depuis l'URL actuelle
+        const terrainId = window.location.pathname.split('/').filter(Boolean).pop();
+        
+        // Rediriger avec la nouvelle date
+        window.location.href = `/reservation/reserver/${terrainId}/?date=${date}`;
+    }
+    
+    document.addEventListener('DOMContentLoaded', function() {
+        const dateInput = document.getElementById('date');
+        const forms = document.querySelectorAll('.reservation-form');
+        
+        // apidirina ilay date androany , ny lasa tsy afaka reservena intsony
+        dateInput.addEventListener('change', function() {
+            console.log('Date changed:', this.value); // Debug
+            updateCreneaux(this.value);
+        });
+    forms.forEach(form => {
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // design hoan script
+            const modal = document.createElement('div');
+            modal.innerHTML = `
+                <div style="
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background: rgba(0,0,0,0.5);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 1000;">
+                    <div style="
+                        background: white;
+                        padding: 2rem;
+                        border-radius: 10px;
+                        box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+                        text-align: center;
+                        max-width: 400px;
+                        width: 90%;">
+                        <h3 style="margin-bottom: 1.5rem; color: #333;">Confirmation de réservation</h3>
+                        <p style="margin-bottom: 2rem; color: #666;">Vous allez être redirigé vers la page de paiement.</p>
+                        <div style="display: flex; justify-content: center; gap: 1rem;">
+                            <button id="confirmBtn" style="
+                                background: #ff8c00;
+                                color: white;
+                                border: none;
+                                padding: 0.8rem 1.5rem;
+                                border-radius: 5px;
+                                cursor: pointer;
+                                font-weight: bold;">Confirmer</button>
+                            <button id="cancelBtn" style="
+                                background: #f2f2f2;
+                                color: #333;
+                                border: none;
+                                padding: 0.8rem 1.5rem;
+                                border-radius: 5px;
+                                cursor: pointer;">Annuler</button>
+                        </div>
+                    </div>
+                </div>`;
+
+            document.body.appendChild(modal);
+
+            // boutton click hoan confirm na annulena
+            document.getElementById('confirmBtn').onclick = () => {
+                document.body.removeChild(modal);
+                this.submit();
+            };
+            document.getElementById('cancelBtn').onclick = () => {
+                document.body.removeChild(modal);
+            };
+        });
+    });
+});
+function updateAvailability() {
+    const date = document.getElementById('availability-date').value;
+    const terrainId = '{{ terrain.id }}';
+    
+    fetch(`/api/availability/${terrainId}/?date=${date}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Erreur réseau');
+            }
+            return response.json();
+        })
+        .then(data => {
+            const timeSlotsContainer = document.querySelector('.time-slots');
+            timeSlotsContainer.innerHTML = '';
+            
+            if (data.creneaux && data.creneaux.length > 0) {
+                data.creneaux.forEach(creneau => {
+                    const slotElement = document.createElement('div');
+                    slotElement.className = `time-slot ${creneau.disponible ? 'available' : 'reserved'}`;
+                    
+                    // Ajouter un bouton de réservation si disponible
+                    const buttonHtml = creneau.disponible ? 
+                        `<a href="{% url 'reserver' terrain.id %}?date=${date}&heure_debut=${creneau.debut}&heure_fin=${creneau.fin}" 
+                            class="btn-slot-reserve">Réserver</a>` : '';
+                    
+                    slotElement.innerHTML = `
+                        <div class="time">${creneau.debut} - ${creneau.fin}</div>
+                        <div class="status">
+                            ${creneau.disponible ? 
+                                '<i class="fas fa-check"></i> Disponible' : 
+                                '<i class="fas fa-lock"></i> Réservé'}
+                        </div>
+                        ${buttonHtml}
+                    `;
+                    timeSlotsContainer.appendChild(slotElement);
+                });
+                
+                // Mettre à jour le statut global
+                const hasAvailableSlots = data.creneaux.some(c => c.disponible);
+                updateReservationStatus(hasAvailableSlots);
+            } else {
+                timeSlotsContainer.innerHTML = '<p class="no-slots">Aucun créneau disponible pour cette date</p>';
+                updateReservationStatus(false);
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            document.querySelector('.time-slots').innerHTML = 
+                '<p class="error">Une erreur est survenue lors du chargement des créneaux</p>';
+        });
+}
+
+function updateReservationStatus(hasAvailableSlots) {
+    const statusDiv = document.getElementById('reservationStatus');
+    if (statusDiv) {
+        statusDiv.innerHTML = hasAvailableSlots ? 
+            `<a href="{% url 'reserver' terrain.id %}" class="btn-reserve">
+                <i class="fas fa-calendar-plus"></i> Réserver ce terrain
+            </a>` :
+            `<span class="status-reserved">
+                <i class="fas fa-lock"></i> Ce terrain est déjà réservé
+            </span>`;
+    }
+}
+</script>
+
+<style>
+    .time-slot {
+        background-color: #ffffff;
+        border: 1px solid #e9ecef;
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 10px;
+        width: 100%;
+        text-align: center;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .time-slot.passed {
+        background-color: #f8f9fa;
+        opacity: 0.8;
+        color: #6c757d;
+        position: relative;
+        box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+    }
+    
+    .time-slot.passed .status {
+        color: #adb5bd;
+        font-style: italic;
+    }
+    
+    .time-slot.passed:hover {
+        transform: none;
+        cursor: not-allowed;
+        background-color: #e9ecef;
+        border-color: #dee2e6;
+    }
+
+    .time-slot.passed::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 10px,
+            rgba(0,0,0,0.03) 10px,
+            rgba(0,0,0,0.03) 20px
+        );
+        pointer-events: none;
+    }
+
+    .time-slots {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin: 0 auto;
+        max-width: 800px;
+        padding: 20px;
+    }
+
+    .time-slot:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    }
+
+    
+    .btn-slot-reserve {
+        display: inline-block;
+        padding: 8px 16px;
+        margin-top: 10px;
+        background-color: #ff8c00;
+        color: white;
+        border-radius: 5px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-slot-reserve:hover {
+        background-color: #e67e00;
+        transform: translateY(-2px);
+    }
+    
+    .time-slot.reserved .status {
+        color: #dc3545;
+        font-weight: bold;
+    }
+    
+    .time-slot.available .status {
+        color: #28a745;
+        font-weight: bold;
+    }
+    
+    .error {
+        color: #dc3545;
+        text-align: center;
+        padding: 15px;
+        background: #ffebee;
+        border-radius: 5px;
+        margin: 10px 0;
+    }
+    
+    .no-slots {
+        color: #666;
+        text-align: center;
+        padding: 15px;
+        background: #f5f5f5;
+        border-radius: 5px;
+        margin: 10px 0;
+    }
+    #loading {
+        text-align: center;
+        padding: 2rem;
+        width: 100%;
+        color: #666;
+    }
+    
+    .no-slots {
+        text-align: center;
+        padding: 2rem;
+        color: #666;
+        grid-column: 1 / -1;
+    }
+.reservation-container {
+    max-width: 1000px;
+    margin: 2rem auto;
+    padding: 2rem;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.date-selector {
+    margin-bottom: 2rem;
+    text-align: center;
+}
+
+.date-selector input {
+    padding: 0.8rem;
+    border: 2px solid #eee;
+    border-radius: 8px;
+    font-size: 1rem;
+    margin-left: 1rem;
+}
+
+.creneaux-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-top: 2rem;
+}
+
+.creneau-card {
+    background: #f8f9fa;
+    border-radius: 10px;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    transition: transform 0.2s;
+}
+
+.creneau-card.disponible {
+    border: 2px solid #28a745;
+}
+
+.creneau-card.reserve {
+    border: 2px solid #dc3545;
+    opacity: 0.7;
+}
+
+.creneau-time {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #333;
+}
+
+.submit-btn {
+    background: #ff8c00;
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.submit-btn:hover {
+    background: #ff7300;
+    transform: translateY(-2px);
+}
+
+.status-reserve {
+    color: #dc3545;
+    font-weight: 600;
+    padding: 0.8rem;
+    background: #ffebee;
+    border-radius: 8px;
+}
+
+body {
+    background-image: url("{% static 'images/a.png' %}");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    min-height: 100vh;
+    margin: 0;
+}
+</style>
+{% endblock %}

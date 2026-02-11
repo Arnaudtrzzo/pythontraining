@@ -1,0 +1,59 @@
+{# {% extends "layouts/master.html" %}
+{% load static %}
+
+{% block contenu %}
+<div class="error-container">
+    <div class="error-content">
+        <h1>404</h1>
+        <h2>Page non trouvée</h2>
+        <p>La page que vous recherchez n'existe pas ou a été déplacée.</p>
+        <a href="{% url 'index' %}" class="btn-home">
+            <i class="fas fa-home"></i> Retour à l'accueil
+        </a>
+    </div>
+</div>
+
+<style>
+.error-container {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.error-content {
+    background: white;
+    padding: 3rem;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.error-content h1 {
+    font-size: 6rem;
+    color: #ff8c00;
+    margin: 0;
+}
+
+.error-content h2 {
+    color: #333;
+    margin-bottom: 1rem;
+}
+
+.btn-home {
+    display: inline-block;
+    margin-top: 2rem;
+    padding: 1rem 2rem;
+    background: #ff8c00;
+    color: white;
+    text-decoration: none;
+    border-radius: 5px;
+    transition: all 0.3s ease;
+}
+
+.btn-home:hover {
+    background: #e67e00;
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %} #}

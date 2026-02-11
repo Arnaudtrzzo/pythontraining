@@ -1,0 +1,82 @@
+{% comment %} {% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Facture - {{ reservation.id }}</title>
+    <style>
+        @page {
+            size: a4 portrait;
+            margin: 2cm;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .logo {
+            width: 150px;
+            height: auto;
+        }
+        .invoice-info {
+            margin-bottom: 30px;
+        }
+        .client-info {
+            margin-bottom: 30px;
+        }
+        .details {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+        }
+        .details th, .details td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        .total {
+            text-align: right;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>FACTURE</h1>
+        <p>N° {{ reservation.id }}</p>
+        <p>Date : {{ reservation.date_creation|date:"d/m/Y" }}</p>
+    </div>
+
+    <div class="client-info">
+        <h3>Client :</h3>
+        <p>{{ reservation.membre.nom }}</p>
+        <p>{{ reservation.membre.email }}</p>
+    </div>
+
+    <table class="details">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>Date</th>
+                <th>Horaire</th>
+                <th>Prix</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Réservation {{ reservation.terrain.terrain }}</td>
+                <td>{{ reservation.date_reservation|date:"d/m/Y" }}</td>
+                <td>{{ reservation.heure_debut }} - {{ reservation.heure_fin }}</td>
+                <td>{{ reservation.prix }} €</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="total">
+        <h3>Total : {{ reservation.prix }} €</h3>
+    </div>
+
+    <div class="footer">
+        <p>Merci de votre confiance !</p>
+    </div>
+</body>
+</html> {% endcomment %}

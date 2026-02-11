@@ -1,0 +1,136 @@
+ {% extends "layouts/master.html" %} 
+{% block contenu %}
+<section class="login-section">
+    <h1 class="login-title">Page de Connexion</h1>
+        {% if request.method == "POST" %}
+            {% if erreur %}
+                <h3 style="color: #0056b3;font-size:2vw">{{erreur}}</h3>     
+            {% endif %}     
+        {% endif %}
+    <form action="{% url 'connecter' %}" method="post" class="login-form">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email">
+        <div class="form-group">
+            <label for="password">Mot de passe</label>
+            <input type="password" name="password" id="password" >
+        </div>
+        <button type="submit" class="login-button">Se connecter</button>
+        <a href="{% url 'aff_inscription' %}">Pas de compte ? cliquer ici</a>
+    </form>
+</section>
+
+<style>
+    .login-section h1{
+        color: #ffcc00;
+        margin-bottom: 30px;
+        font-size: 2.5rem;
+        text-align: center;
+        font-family: 'Arial Black', sans-serif;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+    }
+    
+    .login-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+        min-height: 100vh;
+        background: 
+            linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.7)),
+            url('/static/images/t.jpg') no-repeat center center/cover;
+        color: white;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    
+    .login-title {
+        color: #ffcc00;
+        margin-bottom: 30px;
+        font-size: 2.5rem;
+        text-align: center;
+        font-family: 'Arial Black', sans-serif;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.6);
+    }
+    
+    .login-form {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        padding: 30px;
+        border-radius: 16px;
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+        width: 100%;
+        max-width: 400px;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #eee;
+        font-weight: 600;
+        font-family: 'Verdana', sans-serif;
+    }
+    
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 6px;
+        font-size: 16px;
+        background-color: rgba(255, 255, 255, 0.9);
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    
+    .form-group input:focus {
+        outline: none;
+        border-color: #ff8c00;
+        box-shadow: 0 0 6px rgba(255, 140, 0, 0.6);
+    }
+    
+    .form-group a {
+        text-decoration: none;
+        color: #ffcc00;
+        font-weight: 500;
+    }
+    
+    .login-button {
+        width: 100%;
+        padding: 14px;
+        background-color: #ff8c00;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s ease, transform 0.2s ease;
+        font-family: 'Arial Black', sans-serif;
+    }
+    
+    .login-button:hover {
+        background-color: #e67e00;
+        transform: translateY(-2px);
+    }
+    
+    .login-button:active {
+        transform: translateY(0);
+    }
+    
+    @media (max-width: 480px) {
+        .login-form {
+            padding: 20px;
+        }
+    
+        .login-title {
+            font-size: 1.8rem;
+        }
+    }
+    
+</style>
+{% endblock contenu %}

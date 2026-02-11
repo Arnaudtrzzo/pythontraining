@@ -1,0 +1,160 @@
+<header class="header-section">
+    <nav>
+        <div class="nav-brand">
+            <a href="{% url 'index' %}" class="logo-link">
+                <div class="logo">
+                    <i class="fas fa-basketball-ball"></i>
+                    <span>KianjaBasket</span>
+                </div>
+            </a>
+        </div>
+        <ul>
+            <li><a href="#about">À propos</a></li>
+            <li><a href="#terrains">Terrains</a></li>
+            <li><a href="#contact">Contact</a></li>
+            {% if request.session.client %}
+            <li><a href="{% url 'deconnexion' %}">Déconnexion</a></li>
+            {# <li><a href="#">{{ request.session.client.nationalite }}</a></li> #}
+            <li>
+                <div class="sary">
+                    {% if request.session.client %}
+                        <img src="/{{ request.session.client.images }}"  class="sary-profil">
+                    {% endif %}
+                </div>
+            </li>
+            {% else %}
+                <li><a href="{% url 'aff_connexion' %}">Connexion</a></li>
+            {% endif %}
+        </ul>
+        </ul>
+    </nav>
+</header>
+<style>
+    .nav-brand {
+        display: flex;
+        align-items: center;
+    }   
+    .logo-link {
+        text-decoration: none;
+        transition: transform 0.3s ease;
+    }
+    
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .logo i {
+        font-size: 1.8rem;
+        color: #ff8c00;
+        animation: spin 2s linear infinite;
+    }
+    
+    .logo span {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: white;
+    }
+    
+    @keyframes spin {
+        from {
+            transform: rotate(360deg);
+        }
+        to {
+            transform: rotate(0deg);
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .logo i {
+            font-size: 1.5rem;
+        }
+        
+        .logo span {
+            font-size: 1.2rem;
+        }
+    }
+
+ 
+.header-section {
+    background-color: #333; 
+    color: white;
+    padding: 1rem 2rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.header-section nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header-section ul {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    margin: 0;
+    padding: 0;
+}
+
+.header-section ul li {
+    position: relative;
+}
+
+.header-section ul li a {
+    font-family: 'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif;
+    text-decoration: none;
+    color: white;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+}
+
+.header-section ul li a:hover {
+    color: #ff8c00;
+    background-color: rgba(255, 140, 0, 0.1);
+}
+
+.sary-profil {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ff8c00;
+    transition: transform 0.3s ease;
+} 
+
+.sary-profil:hover {
+    transform: scale(1.1);
+}
+
+.sary {
+    display: flex;
+    align-items: center;
+}
+
+@media (max-width: 768px) {
+    .header-section nav {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-section ul {
+        flex-direction: column;
+        width: 100%;
+        gap: 1rem;
+        margin-top: 1rem;
+    }
+
+    .sary {
+        margin-top: 1rem;
+    }
+}
+</style>

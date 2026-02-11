@@ -1,0 +1,4 @@
+superuser
+: username:admin7
+mail: admin7@gmail.com 
+mdp : admin789
